@@ -1,6 +1,6 @@
-# Hand Mesh Loader HDA (v4.04)
+# MANO to Houdini HDA (v4.04)
 
-> Asset type is now **`hand_mesh_loader::4.04`**. Tabs: **1) Process Footage / 2) Loaded
+> Asset type is now **`mano_to_houdini::1.00`**. Tabs: **1) Process Footage / 2) Loaded
 > Cache / 3) Fix Issues / 4) Rig (Fingers Curl + Spread, Wrist Orientation) / Setup**.
 > v4.00 added the **Camera** menu (Static / Moving from a `.r3d`); v4.01 adds the **DART
 > wrist bone** (Wrist Bend/Side/Twist + Wrist Blend on the Rig tab); v4.02 renamed **Build
@@ -48,19 +48,19 @@ A **SOP-level** asset that processes a `.r3d` and loads the tracked MANO hand as
 ride on top of the tracking. Single hand; the hand **loads automatically** when
 Process finishes. v2.0 adds **one-click camera creation**, **bake-to-disk export
 (Alembic / OBJ / BGEO)**, an intuitive **positive-curl-makes-a-fist** convention,
-and a **versioned asset type** (`hand_mesh_loader::2.0`).
+and a **versioned asset type** (`mano_to_houdini::2.0`).
 
 ## Files
-- `hand_mesh_loader.hda` — the asset (built for **Houdini 21.0.729**). Asset type is
-  **`hand_mesh_loader::2.0`** — it installs cleanly next to older builds; Houdini
-  resolves the bare name `hand_mesh_loader` to the highest version.
-- `build_hand_mesh_hda.py` — regenerates the .hda. Run with hython:
-  `& "C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" build_hand_mesh_hda.py`
+- `mano_to_houdini.hda` — the asset (built for **Houdini 21.0.729**). Asset type is
+  **`mano_to_houdini::2.0`** — it installs cleanly next to older builds; Houdini
+  resolves the bare name `mano_to_houdini` to the highest version.
+- `build_mano_to_houdini_hda.py` — regenerates the .hda. Run with hython:
+  `& "C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" build_mano_to_houdini_hda.py`
 
 ## Install in Houdini
-1. **Assets ▸ Install Asset Library…** → pick `hand_mesh_loader.hda`
+1. **Assets ▸ Install Asset Library…** → pick `mano_to_houdini.hda`
    (or drop it into a `houdini21.0/otls` folder for auto-load).
-2. In a `/obj` **geo** node, **Tab ▸ Hand Mesh Loader 2.0**.
+2. In a `/obj` **geo** node, **Tab ▸ MANO to Houdini 2.0**.
 
 ## Use
 
@@ -205,7 +205,7 @@ Un-posed rig = the exact tracked mesh; sliders and handles ride on top.
 ### Baking to disk
 The built-in Export tab was **removed in v3.01**. To bake what the node outputs (Mesh
 Type, Build Mode, sliders + Rig Pose edits, all applied), wire a **File Cache SOP** or a
-**ROP** downstream of the Hand Mesh Loader — Alembic/BGEO keep the KineFX attributes, OBJ
+**ROP** downstream of the MANO to Houdini — Alembic/BGEO keep the KineFX attributes, OBJ
 drops them.
 
 ## Skeleton export (`export_skeleton.py`)

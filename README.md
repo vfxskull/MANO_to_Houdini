@@ -1,7 +1,7 @@
-# Hand Mesh Loader
+# MANO to Houdini
 
-A Houdini SOP asset that turns ordinary footage of a hand into a tracked, **rig-driveable
-3D hand** for VFX.
+**v1.00** — a Houdini SOP asset that turns ordinary footage of a hand into a tracked,
+**rig-driveable 3D hand** for VFX. Free for noncommercial use ([licence](#licence)).
 
 A Python pipeline tracks a [MANO](https://mano.is.tue.mpg.de/) hand from video; the HDA loads
 it, builds a KineFX skeleton, and deforms the mesh with an **additive rig** — curl/spread
@@ -26,7 +26,8 @@ plain video. See `CLAUDE.md` for the measurements behind that.
 
 ## Requirements
 
-- **Houdini 21.0.729** (KineFX)
+- **Houdini 21.0.729** (KineFX). Built and tested on **Houdini Indie 21.0.729** — that is the
+  only configuration this has run on. Other 21.0 builds and licence tiers are untested.
 - **Python 3.10** — [python.org](https://www.python.org/downloads/release/python-31011/), tick "Add to PATH"
 - **NVIDIA GPU** with a recent driver (CUDA 12.8 wheels). CPU works but is very slow.
 - **~11 GB of disk** — the venv is ~8.6 GB (PyTorch CUDA, plus 2.5 GB of WiLoR weights) and
@@ -94,7 +95,7 @@ downloads MANO.
 It does **not** install Houdini, and it does **not** install DART — that one is a licensed
 ~1.9 GB download you fetch yourself (above).
 
-Restart Houdini afterwards, then in a `/obj` **geo** node: **Tab ▸ Hand Mesh Loader 4.04**.
+Restart Houdini afterwards, then in a `/obj` **geo** node: **Tab ▸ MANO to Houdini 1.00**.
 
 The rest of this section is what `install.bat` automates, for anyone who would rather do it
 by hand or is not on Windows.
@@ -137,8 +138,8 @@ folder — the same mechanism SideFX Labs uses. It adds only this asset and leav
 asset paths alone. Restart Houdini afterwards.
 
 Or install it by hand: **Assets ▸ Install Asset Library…** → pick
-`houdini/hand_mesh_loader.hda`. Then in a `/obj` **geo** node:
-**Tab ▸ Hand Mesh Loader 4.04**.
+`houdini/mano_to_houdini.hda`. Then in a `/obj` **geo** node:
+**Tab ▸ MANO to Houdini 1.00**.
 
 A new node fills in its own Setup-tab paths, provided the `.hda` is left in `houdini/` inside
 this repo — it locates the app relative to itself. **Python Exe** defaults to
@@ -148,12 +149,12 @@ this repo — it locates the app relative to itself. **Python Exe** defaults to
 
 ### 3. Rebuilding the asset (only if you change it)
 
-`hand_mesh_loader.hda` is **generated**. Never hand-edit it — edit
-`houdini/build_hand_mesh_hda.py` (the source of truth for the network, parameters and SOP
+`mano_to_houdini.hda` is **generated**. Never hand-edit it — edit
+`houdini/build_mano_to_houdini_hda.py` (the source of truth for the network, parameters and SOP
 code) and rebuild:
 
 ```bash
-"C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" houdini/build_hand_mesh_hda.py
+"C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" houdini/build_mano_to_houdini_hda.py
 ```
 
 ---
@@ -177,8 +178,8 @@ Check the previews under `mano_rgb/` first — if the dots sit on the hand, the 
 
 | Path | Role |
 |---|---|
-| `houdini/build_hand_mesh_hda.py` | **Source of truth** — generates the HDA |
-| `houdini/hand_mesh_loader.hda` | The generated asset |
+| `houdini/build_mano_to_houdini_hda.py` | **Source of truth** — generates the HDA |
+| `houdini/mano_to_houdini.hda` | The generated asset |
 | `houdini/README_HDA.md` | User-facing parameter reference |
 | `mano_from_rgb.py` | The tracker (WiLoR + a depth source) |
 | `depth_backend.py` | `R3DSource` / `VideoSource` / `ImageSequenceSource` |
@@ -192,6 +193,7 @@ Check the previews under `mano_rgb/` first — if the dots sit on the hand, the 
 | `prefetch_models.py` | Downloads the model weights up front instead of on first track |
 | `install_houdini_package.py` | Registers the HDA with Houdini (`--uninstall` to undo) |
 | `CLAUDE.md` | Deep engineering notes: architecture, measurements, and traps |
+| `LICENSE.md` | PolyForm Noncommercial 1.0.0 |
 
 `CLAUDE.md` is the honest record of what was measured and what went wrong — worth reading
 before changing anything in the depth or blending code.
@@ -200,6 +202,15 @@ before changing anything in the depth or blending code.
 
 ## Licence
 
-**TODO — no licence chosen yet.** Until a `LICENSE` file is added, default copyright applies
-and others have no right to use this code. Note that whatever you pick governs *this code
-only*; it cannot grant rights to MANO or DART, whose terms bind every user independently.
+**Free for noncommercial use** under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md) — personal projects, study, hobby and
+amateur work, research, and use by charities, schools, and public institutions. Commercial
+use is not granted; ask if you want it.
+
+This mirrors the spirit of MANO's own terms, which is deliberate: a permissive licence here
+would be misleading, since MANO's noncommercial restriction reaches every user of this
+pipeline regardless of what this file says.
+
+**This licence covers this repository's code only.** It cannot and does not grant any rights
+to MANO or DART — those bind you independently, direct from their authors. See
+[Third-party models](#third-party-models--read-before-you-install).

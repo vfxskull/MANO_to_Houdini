@@ -1,7 +1,40 @@
-# CLAUDE.md — Hand Tracking HDA (v4.04)
+# CLAUDE.md — MANO to Houdini (v1.00 · internal snapshot v4.04)
 
 Guidance for an AI session picking this up cold. Read this first, then
-`houdini/README_HDA.md` (user-facing) and, for full depth, `..\..\hand-tracking-HDA.md`.
+`houdini/README_HDA.md` (user-facing) and `README.md` (install + licensing).
+
+> ## ⚠️ READ THIS BEFORE TRUSTING ANY NAME BELOW
+>
+> This repository is the **public release, `MANO_to_Houdini v1.00`**. The asset type is
+> **`mano_to_houdini::1.00`**, the file is `houdini/mano_to_houdini.hda`, the builder is
+> `houdini/build_mano_to_houdini_hda.py`, and the Tab entry is **"MANO to Houdini 1.00"**.
+>
+> **`v1.00` is the first PUBLIC version number, not a rewrite.** It ships the internal
+> **v4.04** snapshot with no behaviour change — the published HDA cooks **bit-identically**
+> to it (778 pts, max abs vertex diff `0.0`). Everything below documents that internal
+> `vX.YZ` line and is **kept verbatim on purpose**: it is the measured record of what works,
+> what was tried, and what is a trap. Rewriting its history to match the new name would
+> destroy the thing that makes it useful.
+>
+> So: where the text below says `hand_mesh_loader::4.04`, `…\Hand_Tracking_App\v4.04`, or
+> "fork to v4.05", it is describing **that internal development line**, which lives outside
+> this repository. It is history, not instructions for this repo.
+>
+> **What actually changed for v1.00** (nothing else):
+> - Renamed: type, .hda, builder, Tab label (above).
+> - **No MANO/DART data ships here** — it is licensed and not redistributable. `dart_skins/`,
+>   `mano_skin/` and the derived `mano_*.npy` UV files are gone; `_extract_mano_uv.py`
+>   regenerates them from a user's own DART copy. See `README.md`.
+> - Machine-neutral paths: **Python Exe** defaults to `$HOME/.venvs/hand_mano310/…` (Houdini
+>   expands `$HOME` per user) and an **`OnCreated`** block locates the app relative to the
+>   `.hda`, so no build machine's absolute paths are baked in. **A rebuild must not
+>   reintroduce them.**
+> - Added: `install.bat`, `prefetch_models.py`, `install_houdini_package.py`, `LICENSE.md`
+>   (PolyForm Noncommercial 1.0.0).
+>
+> ⚠️ **Verification trap:** two `.hda` files that share a type name silently override each
+> other — installing both in one hython session compares an asset to **itself**. Cook each in
+> a **separate process**. This produced a false "bit-identical" result once already.
 
 > ⭐ **HERO VERSION — `…\Hand_Tracking_App\v4.04`** (`hand_mesh_loader::4.04`, **user-approved
 > 2026-07-16** — "it works better, keep this as the hero version"). Forked from v4.03. Adds
@@ -293,24 +326,30 @@ camera from the ARKit per-frame pose track — see the v4.00 header.
 
 ## The one rule that matters most
 
-**Never hand-edit `houdini/hand_mesh_loader.hda`.** It is generated. Edit the builder
-`houdini/build_hand_mesh_hda.py` (the source of truth: network wiring, parameters, the
+**Never hand-edit `houdini/mano_to_houdini.hda`.** It is generated. Edit the builder
+`houdini/build_mano_to_houdini_hda.py` (the source of truth: network wiring, parameters, the
 `PythonModule`, and the SOP code strings), then rebuild:
 
 ```bash
 HY="/c/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe"
-"$HY" houdini/build_hand_mesh_hda.py
+"$HY" houdini/build_mano_to_houdini_hda.py
 ```
 
 Then **verify headless** before claiming it works — this project has been built
 verification-first, and the user expects concrete numbers, not assurances.
 
 ```python
-# run with hython
-import hou; hou.hda.installFile(r"…/v3.06/houdini/hand_mesh_loader.hda")
-n = hou.node("/obj").createNode("geo","g").createNode("hand_mesh_loader::3.06","L")
+# run with hython. Install ONE hda per process -- see the type-name trap at the top.
+import hou; hou.hda.installFile(r"…/houdini/mano_to_houdini.hda")
+n = hou.node("/obj").createNode("geo","g").createNode("mano_to_houdini::1.00","L")
 n.parm("cachedir").set(r"<a take with mano_rgb/>"); hou.setFrame(20); n.cook(force=True)
 print(len(n.geometry().points()), n.errors()[:1])     # 778, ()
+```
+
+Also check the rebuild did not bake absolute paths back in — this must print `0`:
+
+```bash
+grep -c "Users" houdini/mano_to_houdini.hda
 ```
 
 Test data in this project's `R3D/`: `08_Hand_Stress_Test` (single hand, full cache),
@@ -572,8 +611,8 @@ Section **"Setup (tool paths)"**: Python Exe, Pipeline Script, **MANO Skin (diff
 
 | File | Role |
 |---|---|
-| `houdini/build_hand_mesh_hda.py` | **SOURCE OF TRUTH** — generates the HDA |
-| `houdini/hand_mesh_loader.hda` | Generated asset — do not edit by hand |
+| `houdini/build_mano_to_houdini_hda.py` | **SOURCE OF TRUTH** — generates the HDA |
+| `houdini/mano_to_houdini.hda` | Generated asset — do not edit by hand |
 | `houdini/README_HDA.md` | User-facing usage |
 | `depth_backend.py` | `R3DSource` / `VideoSource` / `ImageSequenceSource`; **v4.00** `pose(i)` per-frame ARKit track; **v4.03** `R3DDepthProExport` (export-only Depth Pro for .r3d) |
 | `mano_from_rgb.py` | The tracker (WiLoR + a depth source); `--info`; `--depth_anchor`; **`--camera`**; **`--depth_pro_r3d`** / **`--depth_pro_only`** (v4.03); dumps `mano_raw.npz` + **`mano_cam.npz`** |
@@ -776,7 +815,7 @@ with the skeleton. `meta.json` carries `"depth_source": "r3d"|"video"|"seq"` and
   still has `--hands both`, unused.
 - **An older HDA library installed in the same session** shows up as a separate older version;
   remove it in the Asset Manager if the Tab menu offers both. Tell-tale of this build: the Tab
-  entry is **"Hand Mesh Loader 4.04"**, **1) Process Footage opens by default** and ENDS with
+  entry is **"MANO to Houdini 1.00"**, **1) Process Footage opens by default** and ENDS with
   **Depth Anchor** + **Camera** below the PROCESS button (and has NO `Depth Pro Export` toggle),
   2) Loaded Cache has **"Build DART Hand"** + **"Setup Material"** and ends at **Create Camera**
   (no "Export Depth Pro"), the Rig tab is **"4) Rig

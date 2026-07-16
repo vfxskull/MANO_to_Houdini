@@ -5,7 +5,7 @@ Writes a small package .json into Houdini's user prefs telling it to scan this r
 houdini/ folder for assets. That is the same mechanism SideFX Labs uses.
 
 Why a package and not "just copy the .hda into otls/": the asset finds the pipeline
-scripts by looking next to itself (see ONCREATED_CODE in houdini/build_hand_mesh_hda.py).
+scripts by looking next to itself (see ONCREATED_CODE in houdini/build_mano_to_houdini_hda.py).
 Copying it away from the repo breaks that and you have to fill in the Setup tab by hand.
 A package leaves the .hda where it is and points Houdini at it instead.
 
@@ -24,7 +24,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PACKAGE_NAME = "hand_mesh_loader.json"
+PACKAGE_NAME = "mano_to_houdini.json"
 # The asset is built against 21.0; older majors don't have the KineFX API it needs.
 MIN_VERSION = (21, 0)
 
@@ -50,13 +50,13 @@ def package_body():
     app = HERE.replace("\\", "/")
     return {
         "enable": True,
-        # HAND_MESH_LOADER is also handy to type into file dialogs inside Houdini.
+        # MANO_TO_HOUDINI is also handy to type into file dialogs inside Houdini.
         "env": [
-            {"HAND_MESH_LOADER": app},
+            {"MANO_TO_HOUDINI": app},
             # "&" MUST stay: it means "and Houdini's default scan paths". Without it this
             # replaces them and other assets (SideFX Labs, studio otls) silently vanish.
             {"HOUDINI_OTLSCAN_PATH": {
-                "value": ["$HAND_MESH_LOADER/houdini", "&"],
+                "value": ["$MANO_TO_HOUDINI/houdini", "&"],
                 "method": "append",
             }},
         ],
@@ -69,9 +69,9 @@ def main():
     ap.add_argument("--uninstall", action="store_true", help="remove the package file")
     args = ap.parse_args()
 
-    hda = os.path.join(HERE, "houdini", "hand_mesh_loader.hda")
+    hda = os.path.join(HERE, "houdini", "mano_to_houdini.hda")
     if not args.uninstall and not os.path.isfile(hda):
-        sys.exit("ERROR: no houdini/hand_mesh_loader.hda next to this script.\n"
+        sys.exit("ERROR: no houdini/mano_to_houdini.hda next to this script.\n"
                  "       Run this from inside the repo.")
 
     prefs = find_pref_dirs()
@@ -108,7 +108,7 @@ def main():
         print("wrote %s" % target)
 
     if not args.dry_run and not args.uninstall:
-        print("\nRestart Houdini, then in a /obj geo node: Tab -> Hand Mesh Loader 4.04")
+        print("\nRestart Houdini, then in a /obj geo node: Tab -> MANO to Houdini 1.00")
         print("To undo: python install_houdini_package.py --uninstall")
 
 

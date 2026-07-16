@@ -1,6 +1,6 @@
 @echo off
 REM ===========================================================================
-REM  install.bat -- one-click setup for Hand Mesh Loader.
+REM  install.bat -- one-click setup for MANO to Houdini.
 REM
 REM  Installs Python 3.10 if missing, builds the pipeline venv, downloads the
 REM  model weights, and registers the HDA with Houdini.
@@ -12,14 +12,14 @@ REM  download you fetch yourself -- see README.md).
 REM ===========================================================================
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
-title Hand Mesh Loader - installer
+title MANO to Houdini - installer
 
 set "VENV_PY=%USERPROFILE%\.venvs\hand_mano310\Scripts\python.exe"
 set "PY="
 
 echo.
 echo  ==========================================================
-echo   Hand Mesh Loader -- installer
+echo   MANO to Houdini -- installer
 echo  ==========================================================
 echo.
 echo   This will:
@@ -119,7 +119,7 @@ echo.
 if errorlevel 1 (
     echo.
     echo        Couldn't write the Houdini package. Install the asset by hand:
-    echo        Assets -^> Install Asset Library -^> houdini\hand_mesh_loader.hda
+    echo        Assets -^> Install Asset Library -^> houdini\mano_to_houdini.hda
 )
 
 echo.
@@ -128,7 +128,7 @@ echo   Done.
 echo  ==========================================================
 echo.
 echo   Restart Houdini, then in a /obj geo node:
-echo       Tab -^> Hand Mesh Loader 4.04
+echo       Tab -^> MANO to Houdini 1.00
 echo.
 echo   Optional: for the textured DART hand, download dart_assets
 echo   yourself and run

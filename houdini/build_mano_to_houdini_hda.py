@@ -1,10 +1,14 @@
 """
-build_hand_mesh_hda.py -- generate the v3.01 "Hand Mesh Loader" SOP HDA.
+build_mano_to_houdini_hda.py -- generate the "MANO to Houdini" SOP HDA.
 
 Run headless with hython (no UI needed):
-    & "C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" build_hand_mesh_hda.py
+    & "C:/Program Files/Side Effects Software/Houdini 21.0.729/bin/hython.exe" build_mano_to_houdini_hda.py
 
-It writes  hand_mesh_loader.hda  next to this script.
+It writes  mano_to_houdini.hda  next to this script.
+
+Public release v1.00. This is the same asset the internal snapshot line called
+hand_mesh_loader::4.04 -- v1.00 is the first PUBLIC version number, not a rewrite.
+The vX.YZ history in ../CLAUDE.md is the record of how it got here.
 
 The HDA is a SOP-level asset (0 inputs) that:
   - processes a Record3D .r3d into a tracked MANO hand (venv pipeline, own console),
@@ -22,9 +26,9 @@ import os
 import hou
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HDA_FILE = os.path.join(HERE, "hand_mesh_loader.hda")
-TYPE_NAME = "hand_mesh_loader::4.04"
-TYPE_LABEL = "Hand Mesh Loader 4.04"
+HDA_FILE = os.path.join(HERE, "mano_to_houdini.hda")
+TYPE_NAME = "mano_to_houdini::1.00"
+TYPE_LABEL = "MANO to Houdini 1.00"
 
 # default tool paths baked as parm defaults (overridable on the asset)
 # The venv setup_env.py builds, as a Houdini variable so it resolves per-user at cook
@@ -52,7 +56,7 @@ import numpy as np
 node = hou.pwd(); geo = node.geometry(); hda = node.parent()
 base = (hda.evalParm("cachedir") or "").strip()
 if not base:
-    raise hou.NodeWarning("Set 'Take Output Folder' on the Hand Mesh Loader.")
+    raise hou.NodeWarning("Set 'Take Output Folder' on the MANO to Houdini node.")
 appdir = os.path.dirname((hda.evalParm("script") or "").strip())
 if appdir and appdir not in sys.path:
     sys.path.insert(0, appdir)
@@ -218,7 +222,7 @@ node = hou.pwd(); geo = node.geometry(); hda = node.parent()
 base = (hda.evalParm("cachedir") or "").strip()
 mode = int(hda.evalParm("buildmode"))
 if not base:
-    raise hou.NodeWarning("Set 'Take Output Folder' on the Hand Mesh Loader.")
+    raise hou.NodeWarning("Set 'Take Output Folder' on the MANO to Houdini node.")
 appdir = os.path.dirname((hda.evalParm("script") or "").strip())
 if appdir and appdir not in sys.path:
     sys.path.insert(0, appdir)
@@ -974,7 +978,7 @@ def build():
     #   skel_ref(T) -> apply_sliders -> pose_handles(rigpose) -> deform <- skel_ref(T)
     # node NAMES can't hold the '::' of the versioned type; the type name is set
     # by createDigitalAsset(name=TYPE_NAME) below.
-    subnet = container.createNode("subnet", "hand_mesh_loader_build")
+    subnet = container.createNode("subnet", "mano_to_houdini_build")
     skel_ref = subnet.createNode("python", "skel_ref")
     skel_ref.parm("python").set(SKEL_REF_CODE)
     sliders = subnet.createNode("python", "apply_sliders")

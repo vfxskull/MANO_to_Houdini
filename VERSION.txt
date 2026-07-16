@@ -1,3 +1,15 @@
+MANO_to_Houdini v1.00  -- FIRST PUBLIC RELEASE (2026-07-16).
+HDA = mano_to_houdini::1.00. Built and tested on Houdini Indie 21.0.729 only.
+Licence: PolyForm Noncommercial 1.0.0 (see LICENSE.md). MANO/DART are NOT bundled.
+
+v1.00 ships the internal v4.04 snapshot below, unchanged in behaviour: the published HDA
+cooks BIT-IDENTICALLY to it (778 pts, max abs vertex diff 0.0). "v1.00" is the first PUBLIC
+version number, not a rewrite -- the vX.YZ history that follows is the record of how it got
+here, and is kept verbatim. Anything below referring to hand_mesh_loader::X.YZ is describing
+that internal line; the asset type is now mano_to_houdini::1.00.
+
+--- internal snapshot history (verbatim) -------------------------------------------------
+
 hand_tracking_v4.04  -- HERO (user-approved 2026-07-16, "it works better, keep this as the hero
 version"). Forked from v4.03. HDA = hand_mesh_loader::4.04, headless-verified.
 v4.03/v4.02 (previous hero)/v4.01/v4.00/v3.06/v3.05/v3.04/v3.03/v3.00 frozen as fallbacks.

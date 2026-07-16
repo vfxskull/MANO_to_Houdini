@@ -22,7 +22,7 @@ Hands (--hands):
                     <out>/<stem>/right/mano_rgb/   <out>/<stem>/left/mano_rgb/
                   sharing ONE plate (<out>/<stem>/plate/), ONE camera script and ONE
                   world offset, so the hands keep their true relative placement.
-                  Point one Hand Mesh Loader at .../right and a second at .../left.
+                  Point one MANO to Houdini at .../right and a second at .../left.
 
 Outputs (single hand, written DIRECTLY under <out>/ -- no per-take subfolder):
   mano_rgb/mano_verts.npy (L,778,3) camera space    mano_rgb/mano_faces.npy (F,3)
@@ -984,6 +984,6 @@ if TWO_HANDS:
     print("Two-hand cache written (ONE shared camera/plate/world-offset):", flush=True)
     for lab, (base_h, _) in hand_dirs.items():
         print("  %s -> %s" % (lab.upper(), base_h), flush=True)
-    print("Point one Hand Mesh Loader at .../right and a second at .../left.", flush=True)
+    print("Point one MANO to Houdini at .../right and a second at .../left.", flush=True)
 SRC.close()
 print("Done (mano_from_rgb, depth=%s)." % SRC.kind, flush=True)

@@ -37,7 +37,8 @@ Houdini (fluid sims / CGI). Driver: **WiLoR** (mesh from RGB) + **Record3D LiDAR
 - project root — `houdini_mano_sop_<take>.txt`, `houdini_camera_<take>.txt`
 
 ## In Houdini
-- Use the **Hand Mesh Loader HDA v2.0** (`houdini/hand_mesh_loader.hda`): point **Take
+- Use the **MANO to Houdini HDA** (`houdini/mano_to_houdini.hda` — this paragraph still
+  describes its v2.0-era interface): point **Take
   Output Folder** at the take (default `$HIP/hand_tracking_files`). It loads MANO or DART
   (Mesh Type), builds a KineFX skeleton, and adds an additive curl/spread rig (positive
   curl = fist). Process **auto-loads the hand** when tracking finishes. **Export Baked
