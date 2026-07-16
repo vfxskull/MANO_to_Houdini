@@ -29,7 +29,8 @@ plain video. See `CLAUDE.md` for the measurements behind that.
 - **Houdini 21.0.729** (KineFX)
 - **Python 3.10** — [python.org](https://www.python.org/downloads/release/python-31011/), tick "Add to PATH"
 - **NVIDIA GPU** with a recent driver (CUDA 12.8 wheels). CPU works but is very slow.
-- ~3 GB of disk for model weights, plus space for caches
+- **~11 GB of disk** — the venv is ~8.6 GB (PyTorch CUDA, plus 2.5 GB of WiLoR weights) and
+  Apple Depth Pro adds ~1.8 GB to the HuggingFace cache. Tracking caches are extra.
 
 ---
 
@@ -44,16 +45,17 @@ The hand model itself. It is downloaded **automatically** by
 [WiLoR-mini](https://github.com/warmshao/WiLoR-mini) on first run, so there is no manual
 download step — but that convenience does not grant you a licence.
 
-**MANO is free for non-commercial research only.** Register and read the terms before using
-this pipeline:
-
-- Register: <https://mano.is.tue.mpg.de/register.php>
-- Licence: <https://mano.is.tue.mpg.de/license.html>
-
-The licence prohibits commercial, military, surveillance and pornographic use, prohibits
-redistribution, and requires a separate commercial licence from the Max Planck Institute
-(<ps-license@tue.mpg.de>) for anything commercial. **This includes VFX work you are paid
-for.** That restriction is the reason no MANO data is committed here.
+> [!IMPORTANT]
+> **MANO is free for non-commercial research only.** Register and read the terms before
+> using this pipeline:
+>
+> - Register: <https://mano.is.tue.mpg.de/register.php>
+> - Licence: <https://mano.is.tue.mpg.de/license.html>
+>
+> The licence prohibits commercial, military, surveillance and pornographic use, prohibits
+> redistribution, and requires a separate commercial licence from the Max Planck Institute
+> (<ps-license@tue.mpg.de>) for anything commercial. **This includes VFX work you are paid
+> for.** That restriction is the reason no MANO data is committed here.
 
 ### DART (optional — only for the textured hand)
 
@@ -79,6 +81,24 @@ Material** has nothing to apply.
 
 ## Install
 
+### The short way
+
+Double-click **`install.bat`**. It installs Python 3.10 if you don't have it (via `winget`),
+builds the venv, downloads the ~4.3 GB of model weights, and points Houdini at the asset.
+Every step checks before it acts, so re-running it is cheap and safe — if something fails
+half-way, fix the cause and run it again.
+
+It asks you to accept the MANO licence before doing anything, because it is the thing that
+downloads MANO.
+
+It does **not** install Houdini, and it does **not** install DART — that one is a licensed
+~1.9 GB download you fetch yourself (above).
+
+Restart Houdini afterwards, then in a `/obj` **geo** node: **Tab ▸ Hand Mesh Loader 4.04**.
+
+The rest of this section is what `install.bat` automates, for anyone who would rather do it
+by hand or is not on Windows.
+
 ### 1. The Python environment
 
 ```bash
@@ -97,10 +117,28 @@ disposable and can always be rebuilt from it.
 To put the venv elsewhere, create it yourself and set the **Python Exe** field on the HDA's
 Setup tab.
 
+Weights download on their own the first time you track a clip. To get that wait out of the
+way now instead:
+
+```bash
+%USERPROFILE%\.venvs\hand_mano310\Scripts\python.exe prefetch_models.py
+```
+
 ### 2. The asset
 
-**Assets ▸ Install Asset Library…** → pick `houdini/hand_mesh_loader.hda`. Then in a `/obj`
-**geo** node: **Tab ▸ Hand Mesh Loader 4.04**.
+Either let Houdini find it automatically:
+
+```bash
+python install_houdini_package.py     # --dry-run to preview, --uninstall to undo
+```
+
+which writes a package file into your Houdini prefs pointing at this repo's `houdini/`
+folder — the same mechanism SideFX Labs uses. It adds only this asset and leaves your other
+asset paths alone. Restart Houdini afterwards.
+
+Or install it by hand: **Assets ▸ Install Asset Library…** → pick
+`houdini/hand_mesh_loader.hda`. Then in a `/obj` **geo** node:
+**Tab ▸ Hand Mesh Loader 4.04**.
 
 A new node fills in its own Setup-tab paths, provided the `.hda` is left in `houdini/` inside
 this repo — it locates the app relative to itself. **Python Exe** defaults to
@@ -149,7 +187,10 @@ Check the previews under `mano_rgb/` first — if the dots sit on the hand, the 
 | `mano_smooth.py` | De-flicker (zero-lag Savitzky-Golay) |
 | `export_skeleton.py` | Skeleton from verts via MANO's `J_regressor` |
 | `mano_to_dart.py`, `export_dart_uv.py`, `_extract_mano_uv.py` | DART mesh/UV bake |
+| `install.bat` | One-click setup: Python, venv, weights, Houdini registration |
 | `setup_env.py` | Builds/repairs the venv |
+| `prefetch_models.py` | Downloads the model weights up front instead of on first track |
+| `install_houdini_package.py` | Registers the HDA with Houdini (`--uninstall` to undo) |
 | `CLAUDE.md` | Deep engineering notes: architecture, measurements, and traps |
 
 `CLAUDE.md` is the honest record of what was measured and what went wrong — worth reading
