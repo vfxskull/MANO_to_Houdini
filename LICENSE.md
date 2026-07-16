@@ -2,7 +2,7 @@
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 
-Required Notice: Copyright 2026 <YOUR NAME OR STUDIO> (https://github.com/<YOUR-GITHUB>/MANO_to_Houdini)
+Required Notice: Copyright 2026 VFX Skull
 
 ## Acceptance
 
