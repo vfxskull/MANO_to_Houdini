@@ -1,0 +1,66 @@
+hand_tracking_v4.04  -- HERO (user-approved 2026-07-16, "it works better, keep this as the hero
+version"). Forked from v4.03. HDA = hand_mesh_loader::4.04, headless-verified.
+v4.03/v4.02 (previous hero)/v4.01/v4.00/v3.06/v3.05/v3.04/v3.03/v3.00 frozen as fallbacks.
+
+NEW in v4.04 -- Apple Depth Pro as a HAND MASK for the .r3d track (user-requested 2026-07-16:
+"make a new version where depth pro is actually used to help the hand tracking process"):
+  - Depth Pro decides which LiDAR cells lie on the same surface as the sample point (its
+    silhouette is 3 px vs LiDAR's 13.5 px). The depth VALUE still comes from LiDAR (3.6 mm vs
+    Depth Pro's ~20 mm). Depth Pro is only ever compared to ITSELF, so its absolute error and
+    focal-scale error cancel and cannot enter the result.
+  - sample_depth_robust(..., dpf) + --dp_mask {auto,on,off}; auto = on for .r3d, off for
+    video/sequence (no LiDAR to mask). Falls back to the unmasked v4.03 sample if the mask
+    rejects everything, so it can never LOSE a sample. meta.json gains "dp_mask".
+  - WHAT IT FIXES: the LiDAR latching onto the BACKGROUND. Measured on 10_Animated_Camera.r3d
+    (337 frames -> 169 out), mask ON vs OFF:
+        frame 38 palm depth       2.011 m  ->  0.285 m   (neighbours say ~0.27 m)
+        max dist from local trend 1740 mm  ->  29 mm
+        catastrophic frames       2        ->  1         (frame 37 still bad -- PARTIAL fix)
+        jitter std(z-savgol)      159.3 mm ->  125.6 mm  (-21%)
+        frames changed            5 / 169  (the rest sub-mm)
+  - CONTROL: --dp_mask off is BIT-IDENTICAL to v4.03 (verts / repaired / raw.npz all 0.0).
+  - COST: Depth Pro now runs on every DETECTED frame of an .r3d (~1.3 s/frame; 337 frames took
+    3m38s). That also makes the Depth_Pro_Sequence/ comp export free and always-on.
+
+!! THE TRAP -- READ BEFORE MEASURING ANY r3d DEPTH CHANGE !!
+  On 01_VFX_Pouring_Fluid_01 this exact mask is a BIT-IDENTICAL NO-OP (0/91 frames, 0.000 mm),
+  and tightening DP_MASK_TOL 0.05 -> 0.005 doubled the rejections (5.3% -> 10.9%) and still
+  changed nothing. All 1189 rejected cells there were conf<2 (already ignored), which makes it
+  look like "the LiDAR confidence map already encodes what the mask computes, so Depth Pro can
+  never help". THAT IS FALSE -- it was concluded from that one clip and refuted by
+  10_Animated_Camera. The confidence map flags UNRELIABLE readings, NOT BACKGROUND ones: a
+  confidently measured distant surface is conf==2, passes the gate, and poisons the 5x5 median.
+  It only bites when the hand travels in depth.
+
+      clip                      camera travel   palm depth spread   conf>=2 rejected   effect
+      01_VFX_Pouring_Fluid_01   0.002 m         0.04 m              0                  nothing
+      10_Animated_Camera        1.206 m         1.83 m              9                  fixes 1.74 m
+
+  NEVER characterise an r3d depth change on 01_VFX_Pouring_Fluid_01 alone -- its hand sits in a
+  4 cm depth band and structurally hides this class of bug, even though every older measurement
+  in CLAUDE.md uses it. Use 10_Animated_Camera.r3d.
+
+BONUS: 10_Animated_Camera.r3d has 1.206 m of REAL camera travel (every other clip is <=2.75 cm),
+and --camera auto correctly selects "moving" on it. That is the clip the v4.00 moving-camera
+validation gap has been waiting for. Still unconfirmed: that the hand stays visually locked while
+the camera orbits (nobody has looked at the render yet).
+
+ALSO in v4.04 (UI, user-requested):
+  - REMOVED both Depth Pro export controls -- the "Depth Pro Export (.r3d)" toggle (tab 1) and the
+    "Export Depth Pro" button (tab 2), plus --depth_pro_r3d, EXPORTDEPTH_CB and
+    depth_pro_export_cmd(). Depth Pro always runs on an .r3d now (the mask needs it), so the pass
+    is always written and the opt-in is meaningless. --depth_pro_only survives as a CLI mode.
+    If you ever need those controls back, v4.03 is where they live.
+  - 1) Process Footage rearranged: Footage / Output Folder / Start / End / (separator) /
+    Input FPS / Output FPS / Detect / PROCESS / (separator) / Depth Anchor / Camera.
+    Verified: order matches exactly; both separators sit where requested; Depth Anchor + Camera
+    are last; PROCESS no longer passes --depth_pro_r3d; cook 778, no errors.
+
+Carried from v4.03: Depth_Pro_Sequence/ = Apple Depth Pro, LiDAR_Depth_Sequence/ = the LiDAR map
+(r3d only, always); "Setup Material" (Mesh-Type aware: MANO skin parm vs the take's DART skin);
+mat_reload_sep; 1) Process Footage opens on a fresh node (OnCreated); meta.json "source".
+Carried from v4.02/v4.01/v4.00: Wrist Blend 1.0; Build DART Hand; DART wrist bone; moving camera.
+
+Tabs: 1) Process Footage | 2) Loaded Cache | 3) Fix Issues | 4) Rig (Fingers Curl + Spread, Wrist Orientation) | Setup
+
+APPROVED -- do NOT edit this folder. Fork to v4.05 and rebuild the HDA there for the next work.

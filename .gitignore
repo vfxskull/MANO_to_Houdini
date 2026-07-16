@@ -1,0 +1,48 @@
+# --- Licensed third-party model data — MUST NOT be committed ---------------
+# MANO is non-commercial research only and may not be redistributed:
+#   https://mano.is.tue.mpg.de/license.html
+# DART builds on MANO and carries its own terms: https://dart2022.github.io/
+# Everything below is MANO/DART-derived. Regenerate it from your own licensed
+# copy with:  python _extract_mano_uv.py path/to/dart_assets
+dart_assets/
+dart_skins/
+mano_skin/
+mano_uv.npy
+mano_face_vt.npy
+mano_tex_faces.npy
+*.pkl
+
+# --- Generated artefacts ---------------------------------------------------
+# The HDA builder writes incremental backups on every rebuild.
+houdini/backup/
+__pycache__/
+*.py[cod]
+
+# --- Tracking output / caches ----------------------------------------------
+hand_tracking_files/
+mano_rgb/
+mano_dart/
+plate/
+Depth_Pro_Sequence/
+LiDAR_Depth_Sequence/
+*_v[0-9][0-9][0-9]/
+houdini_camera_*.txt
+houdini_mano_sop_*.txt
+
+# --- Footage and Houdini scenes --------------------------------------------
+*.r3d
+*.mp4
+*.mov
+*.MOV
+*.exr
+*.hip
+*.hiplc
+*.hipnc
+backup/
+
+# --- Editor / OS -----------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
