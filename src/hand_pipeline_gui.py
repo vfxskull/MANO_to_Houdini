@@ -5,7 +5,7 @@ Pure standard-library (tkinter); runs under any Python with Tk. It does NOT impo
 torch -- it shells out to the project venv for the heavy stages, so it launches even
 before the environment is set up.
 
-Launch:  run_gui.bat   (or:  python hand_pipeline_gui.py)
+Launch:  python src/hand_pipeline_gui.py
 """
 import os, sys, json, zipfile, threading, queue, subprocess, glob, tempfile
 import tkinter as tk

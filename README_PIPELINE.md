@@ -11,10 +11,10 @@ Houdini (fluid sims / CGI). Driver: **WiLoR** (mesh from RGB) + **Record3D LiDAR
 ## First-time setup on a machine
 1. Install **Python 3.10** (python.org → 3.10.x). Tick "Add to PATH".
 2. Have an **NVIDIA GPU** + recent driver (CPU works but is very slow).
-3. Double-click **`run_gui.bat`** → click **"Setup / repair environment"**.
-   This builds the venv at `%USERPROFILE%\.venvs\hand_mano310` and installs everything
-   (PyTorch CUDA 12.8, WiLoR, etc.). Idempotent — safe to click again; on an already
-   configured machine it just verifies and exits quickly.
+3. Run `python src/setup_env.py`. This builds the venv at
+   `%USERPROFILE%\.venvs\hand_mano310` and installs everything (PyTorch CUDA 12.8, WiLoR,
+   etc.). Idempotent — safe to re-run; on an already configured machine it just verifies
+   and exits quickly. (The old GUI's own "Setup / repair environment" button called this.)
 4. **MANO is downloaded automatically by WiLoR, but it is licensed to you, not bundled.**
    Register at <https://mano.is.tue.mpg.de/register.php> and read
    <https://mano.is.tue.mpg.de/license.html> — it is non-commercial research only. DART
