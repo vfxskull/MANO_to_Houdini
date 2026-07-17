@@ -23,7 +23,8 @@ import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))    # src/
+ROOT = os.path.dirname(HERE)                          # repo root -- houdini/ lives here
 PACKAGE_NAME = "mano_to_houdini.json"
 # The asset is built against 21.0; older majors don't have the KineFX API it needs.
 MIN_VERSION = (21, 0)
@@ -47,7 +48,7 @@ def find_pref_dirs():
 
 
 def package_body():
-    app = HERE.replace("\\", "/")
+    app = ROOT.replace("\\", "/")
     return {
         "enable": True,
         # MANO_TO_HOUDINI is also handy to type into file dialogs inside Houdini.
@@ -69,9 +70,9 @@ def main():
     ap.add_argument("--uninstall", action="store_true", help="remove the package file")
     args = ap.parse_args()
 
-    hda = os.path.join(HERE, "houdini", "mano_to_houdini.hda")
+    hda = os.path.join(ROOT, "houdini", "mano_to_houdini.hda")
     if not args.uninstall and not os.path.isfile(hda):
-        sys.exit("ERROR: no houdini/mano_to_houdini.hda next to this script.\n"
+        sys.exit("ERROR: no houdini/mano_to_houdini.hda found next to this repo's src/ folder.\n"
                  "       Run this from inside the repo.")
 
     prefs = find_pref_dirs()

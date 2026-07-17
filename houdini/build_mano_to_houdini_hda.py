@@ -957,7 +957,7 @@ try:
     import os as _os
     _defn = kwargs["node"].type().definition()
     _app = _os.path.dirname(_os.path.dirname(_defn.libraryFilePath())) if _defn else ""
-    for _name, _rel in (("script", ("mano_from_rgb.py",)),
+    for _name, _rel in (("script", ("src", "mano_from_rgb.py")),
                         ("mano_skin", ("mano_skin", "diffuse.png"))):
         _f = _os.path.join(_app, *_rel)
         _parm = kwargs["node"].parm(_name)

@@ -5,8 +5,8 @@ REM for the heavy work, so it opens even before the environment is set up.
 cd /d "%~dp0"
 where py >nul 2>nul
 if %errorlevel%==0 (
-    py hand_pipeline_gui.py
+    py src\hand_pipeline_gui.py
 ) else (
-    python hand_pipeline_gui.py
+    python src\hand_pipeline_gui.py
 )
 pause

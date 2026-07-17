@@ -7,17 +7,19 @@ with the app, so the MANO mesh can be textured in the HDA without the 1.9 GB dar
 
 Usage:  _extract_mano_uv.py [path/to/dart_assets]
 Writes next to this script:  mano_uv.npy (Nvt,2), mano_face_vt.npy (F,3),
-                             mano_tex_faces.npy (F,3), mano_skin/diffuse.png
+                             mano_tex_faces.npy (F,3)
+Writes at the repo root:     mano_skin/diffuse.png
 """
 import os, sys, glob, shutil
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))   # src/ -- where mano_from_rgb.py looks for the UV files
+ROOT = os.path.dirname(HERE)                         # repo root -- where mano_skin/ ships
 dart = sys.argv[1] if len(sys.argv) > 1 else None
 if not dart:
     # find any dart_assets (e.g. an older app version still has it)
-    for c in glob.glob(os.path.join(HERE, os.pardir, "*", "dart_assets")) + \
-             glob.glob(os.path.join(HERE, "dart_assets")):
+    for c in glob.glob(os.path.join(ROOT, os.pardir, "*", "dart_assets")) + \
+             glob.glob(os.path.join(ROOT, "dart_assets")):
         if os.path.isdir(c):
             dart = c; break
 if not dart or not os.path.isdir(dart):
@@ -51,7 +53,7 @@ if np.einsum("ij,ij->i", a, np.cross(b, d)).sum() < 0:
 np.save(os.path.join(HERE, "mano_uv.npy"), VT)
 np.save(os.path.join(HERE, "mano_face_vt.npy"), FVT)
 np.save(os.path.join(HERE, "mano_tex_faces.npy"), FV)
-skin_dir = os.path.join(HERE, "mano_skin"); os.makedirs(skin_dir, exist_ok=True)
+skin_dir = os.path.join(ROOT, "mano_skin"); os.makedirs(skin_dir, exist_ok=True)
 if os.path.isfile(tex):
     shutil.copy(tex, os.path.join(skin_dir, "diffuse.png"))
 

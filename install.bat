@@ -96,7 +96,7 @@ echo.
 echo  [2/4] Building the venv and installing dependencies ...
 echo        First run downloads PyTorch and friends -- this is the slow part.
 echo.
-"!PY!" setup_env.py
+"!PY!" src\setup_env.py
 if errorlevel 1 goto :venv_failed
 if not exist "%VENV_PY%" goto :venv_failed
 
@@ -104,7 +104,7 @@ REM ---------------------------------------------------------------- weights ---
 echo.
 echo  [3/4] Downloading model weights ...
 echo.
-"%VENV_PY%" prefetch_models.py
+"%VENV_PY%" src\prefetch_models.py
 if errorlevel 1 (
     echo.
     echo        Prefetch had a problem. Not fatal -- the weights download
@@ -115,7 +115,7 @@ REM ---------------------------------------------------------------- houdini ---
 echo.
 echo  [4/4] Registering the asset with Houdini ...
 echo.
-"!PY!" install_houdini_package.py
+"!PY!" src\install_houdini_package.py
 if errorlevel 1 (
     echo.
     echo        Couldn't write the Houdini package. Install the asset by hand:
@@ -132,7 +132,7 @@ echo       Tab -^> MANO to Houdini 1.00
 echo.
 echo   Optional: for the textured DART hand, download dart_assets
 echo   yourself and run
-echo       "%VENV_PY%" _extract_mano_uv.py path\to\dart_assets
+echo       "%VENV_PY%" src\_extract_mano_uv.py path\to\dart_assets
 echo   See README.md.
 echo.
 goto :end

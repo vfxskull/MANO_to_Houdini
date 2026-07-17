@@ -51,8 +51,8 @@ Houdini (fluid sims / CGI). Driver: **WiLoR** (mesh from RGB) + **Record3D LiDAR
 ## Command line (optional, no GUI)
 ```
 VPY = %USERPROFILE%\.venvs\hand_mano310\Scripts\python.exe
-%VPY% mano_from_rgb.py clip.r3d --out OUT --start 0 --end -1 [--hands auto|right|left]
-%VPY% mano_smooth.py    --dir OUT\<clip> --pos 15 --art 7        # zero-lag (default)
-%VPY% mano_smooth.py    --dir OUT\<clip> --method oneeuro         # causal One Euro option
-%VPY% mano_to_dart.py   --dir OUT\<clip> --dart DART_ASSETS   # textured, closed-wrist hand
+%VPY% src\mano_from_rgb.py clip.r3d --out OUT --start 0 --end -1 [--hands auto|right|left]
+%VPY% src\mano_smooth.py    --dir OUT\<clip> --pos 15 --art 7        # zero-lag (default)
+%VPY% src\mano_smooth.py    --dir OUT\<clip> --method oneeuro         # causal One Euro option
+%VPY% src\mano_to_dart.py   --dir OUT\<clip> --dart DART_ASSETS   # textured, closed-wrist hand
 ```

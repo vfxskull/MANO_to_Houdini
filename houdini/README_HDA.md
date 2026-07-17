@@ -214,7 +214,7 @@ joint positions, so it derives the skeleton straight from `mano_verts.npy`. Writ
 `mano_rgb/`: `mano_joints.npy` (L,16,3 camera space), `mano_weights.npy` (778,16 LBS),
 `mano_skel.json` (parents, names, finger groups). Process runs it automatically; to
 (re)build for an existing cache:
-`& <venv python> export_skeleton.py <take_output_folder>`
+`& <venv python> ../src/export_skeleton.py <take_output_folder>`
 
 ## Smoothing (`mano_smooth.py`)
 Zero-lag Savitzky-Golay by default (`--pos/--art` windows; wired into Process and the

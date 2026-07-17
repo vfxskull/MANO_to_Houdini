@@ -364,7 +364,7 @@ the clip that exposes depth bugs AND the only one that can validate the v4.00 mo
 
 ```bash
 PY="$USERPROFILE/.venvs/hand_mano310/Scripts/python.exe"
-S="mano_from_rgb.py"
+S="src/mano_from_rgb.py"
 
 "$PY" "$S" "D:/shots/MyShot"            --out D:/out --fps_in 30    # jpg sequence (a FOLDER)
 "$PY" "$S" "D:/shots/MyShot/f.0001.jpg" --out D:/out --fps_in 30    # …or any ONE frame of it

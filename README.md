@@ -3,11 +3,11 @@
 **v1.00** — a Houdini SOP asset that turns ordinary footage of a hand into a tracked,
 **rig-driveable 3D hand** for VFX. Free for noncommercial use ([licence](#licence)).
 
-A Python pipeline tracks a [MANO](https://mano.is.tue.mpg.de/) hand from video; the HDA loads
-it, builds a KineFX skeleton, and deforms the mesh with an **additive rig** — curl/spread
-sliders and interactive Rig Pose handles layered *on top of* the tracking, so with zero edits
-the output is the tracked result to ~1e-8 m. Your finger adjustments ride on top; fidelity is
-never lost.
+A Python pipeline tracks a [MANO](https://mano.is.tue.mpg.de/) hand from video using
+[WiLoR](https://github.com/rolpotamias/WiLoR); the HDA loads the result, builds a KineFX
+skeleton, and deforms the mesh with an **additive rig** — curl/spread sliders and interactive
+Rig Pose handles layered *on top of* the tracking, so with zero edits the output is the tracked
+result to ~1e-8 m. Your finger adjustments ride on top; fidelity is never lost.
 
 | Input | Depth from | Notes |
 |---|---|---|
@@ -72,7 +72,7 @@ ship (`mano_uv.npy`, `mano_face_vt.npy`, `mano_tex_faces.npy`, `mano_skin/diffus
 `dart_skins/*.png`) are **not** in this repository. Regenerate them from your own DART copy:
 
 ```bash
-python _extract_mano_uv.py path/to/dart_assets
+python src/_extract_mano_uv.py path/to/dart_assets
 ```
 
 Without that step the geometry and rig work fine — you just have no UVs or skin, so **Setup
@@ -103,7 +103,7 @@ by hand or is not on Windows.
 ### 1. The Python environment
 
 ```bash
-python setup_env.py
+python src/setup_env.py
 ```
 
 This builds a venv at `%USERPROFILE%\.venvs\hand_mano310` — **outside** this repository, so it
@@ -122,7 +122,7 @@ Weights download on their own the first time you track a clip. To get that wait 
 way now instead:
 
 ```bash
-%USERPROFILE%\.venvs\hand_mano310\Scripts\python.exe prefetch_models.py
+%USERPROFILE%\.venvs\hand_mano310\Scripts\python.exe src/prefetch_models.py
 ```
 
 ### 2. The asset
@@ -130,7 +130,7 @@ way now instead:
 Either let Houdini find it automatically:
 
 ```bash
-python install_houdini_package.py     # --dry-run to preview, --uninstall to undo
+python src/install_houdini_package.py     # --dry-run to preview, --uninstall to undo
 ```
 
 which writes a package file into your Houdini prefs pointing at this repo's `houdini/`
@@ -181,17 +181,17 @@ Check the previews under `mano_rgb/` first — if the dots sit on the hand, the 
 | `houdini/build_mano_to_houdini_hda.py` | **Source of truth** — generates the HDA |
 | `houdini/mano_to_houdini.hda` | The generated asset |
 | `houdini/README_HDA.md` | User-facing parameter reference |
-| `mano_from_rgb.py` | The tracker (WiLoR + a depth source) |
-| `depth_backend.py` | `R3DSource` / `VideoSource` / `ImageSequenceSource` |
-| `hand_rig_core.py` | numpy deform core, shared by the SOPs and offline tests |
-| `reblend.py` | Offline re-blend — override bad-frame selection, no GPU re-track |
-| `mano_smooth.py` | De-flicker (zero-lag Savitzky-Golay) |
-| `export_skeleton.py` | Skeleton from verts via MANO's `J_regressor` |
-| `mano_to_dart.py`, `export_dart_uv.py`, `_extract_mano_uv.py` | DART mesh/UV bake |
+| `src/mano_from_rgb.py` | The tracker (WiLoR + a depth source) |
+| `src/depth_backend.py` | `R3DSource` / `VideoSource` / `ImageSequenceSource` |
+| `src/hand_rig_core.py` | numpy deform core, shared by the SOPs and offline tests |
+| `src/reblend.py` | Offline re-blend — override bad-frame selection, no GPU re-track |
+| `src/mano_smooth.py` | De-flicker (zero-lag Savitzky-Golay) |
+| `src/export_skeleton.py` | Skeleton from verts via MANO's `J_regressor` |
+| `src/mano_to_dart.py`, `src/export_dart_uv.py`, `src/_extract_mano_uv.py` | DART mesh/UV bake |
 | `install.bat` | One-click setup: Python, venv, weights, Houdini registration |
-| `setup_env.py` | Builds/repairs the venv |
-| `prefetch_models.py` | Downloads the model weights up front instead of on first track |
-| `install_houdini_package.py` | Registers the HDA with Houdini (`--uninstall` to undo) |
+| `src/setup_env.py` | Builds/repairs the venv |
+| `src/prefetch_models.py` | Downloads the model weights up front instead of on first track |
+| `src/install_houdini_package.py` | Registers the HDA with Houdini (`--uninstall` to undo) |
 | `CLAUDE.md` | Deep engineering notes: architecture, measurements, and traps |
 | `LICENSE.md` | PolyForm Noncommercial 1.0.0 |
 
@@ -199,6 +199,64 @@ Check the previews under `mano_rgb/` first — if the dots sit on the hand, the 
 before changing anything in the depth or blending code.
 
 ---
+
+## Acknowledgments
+
+This project is a Houdini front-end around other people's research. All credit for the actual
+hand tracking belongs to the following:
+
+- **[WiLoR](https://github.com/rolpotamias/WiLoR)** — the model that turns an RGB frame into
+  MANO pose/shape parameters. By Rolandos Alexandros Potamias, Jinglei Zhang, Jiankang Deng and
+  Stefanos Zafeiriou. Licensed CC-BY-NC-ND; see their repo for full terms.
+
+  ```bibtex
+  @misc{potamias2024wilor,
+      title={WiLoR: End-to-end 3D Hand Localization and Reconstruction in-the-wild},
+      author={Rolandos Alexandros Potamias and Jinglei Zhang and Jiankang Deng and Stefanos Zafeiriou},
+      year={2024},
+      eprint={2409.12259},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV}
+  }
+  ```
+
+- **[WiLoR-mini](https://github.com/warmshao/WiLoR-mini)** by warmshao — the packaged inference
+  wrapper this pipeline actually calls, which handles model download and simplifies WiLoR to a
+  pip-installable inference-only package. Credit to the original WiLoR authors is preserved in
+  its own README.
+
+- **[MANO](https://mano.is.tue.mpg.de/)** — the parametric hand model WiLoR predicts parameters
+  for, from the Max Planck Institute for Intelligent Systems. See
+  [Third-party models](#third-party-models--read-before-you-install) above for its licence.
+
+  ```bibtex
+  @article{MANO:SIGGRAPHASIA:2017,
+      title = {Embodied Hands: Modeling and Capturing Hands and Bodies Together},
+      author = {Romero, Javier and Tzionas, Dimitrios and Black, Michael J.},
+      journal = {ACM Transactions on Graphics, (Proc. SIGGRAPH Asia)},
+      volume = {36},
+      number = {6},
+      year = {2017}
+  }
+  ```
+
+- **[DART](https://dart2022.github.io/)** — the closed-wrist mesh, UV layout and skin textures
+  used for the optional DART mesh type. See its own site/repo for terms.
+
+- **[Apple Depth Pro](https://github.com/apple/ml-depth-pro)** — the monocular metric-depth
+  model used for video/image-sequence input (and as the LiDAR sampling mask on `.r3d`).
+
+  ```bibtex
+  @article{Bochkovskii2024:arxiv,
+      author = {Aleksei Bochkovskii and Ama\"{e}l Delaunoy and Hugo Germain and Marcel Santos and Yichao Zhou and Stephan R. Richter and Vladlen Koltun},
+      title = {Depth Pro: Sharp Monocular Metric Depth in Less Than a Second},
+      journal = {arXiv},
+      year = {2024},
+  }
+  ```
+
+None of the above are affiliated with this project or endorse it — this is an independent
+integration of their published work.
 
 ## Licence
 
